@@ -94,6 +94,8 @@ def filtere(leads: list[Lead], mx: dict[str, bool | None]) -> list[tuple[Lead, s
         status = vertriebs_status(l)
         if not status or not l.email:
             continue
+        if re.search(r"\be\.\s?V\.|\bVerein\b|Förderverein|Sportverein", l.name):
+            continue  # Vereine sind keine Kunden
         l.email = l.email.strip().lower()
         if not ec.syntax_ok(l.email) or nutzung[l.email] >= 3:
             continue

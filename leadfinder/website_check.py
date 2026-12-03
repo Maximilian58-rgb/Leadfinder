@@ -78,7 +78,12 @@ ANSPRECH_RE = re.compile(
     r"(?:\s+Geschäftsführer(?:in)?)?|Verantwortlich(?:\s+für\s+den\s+Inhalt)?"
     r"(?:\s+(?:nach|gem(?:\.|äß))\s*§\s*\d+[^:]{0,40})?|Betreiber(?:in)?)"
     r"\s*[:\-–]?\s*(?:(?:Herrn?|Frau)\s+)?" + NAME)
-KEIN_NAME = {"Gmbh", "Registergericht", "Tel", "Fax", "Mail", "E-Mail", "Anschrift", "Sitz",
+KEIN_NAME = {"Mit", "Herr", "Herrn", "Frau", "Adresse", "Bankverbindung", "Inhaltliche",
+             "Registereintrag", "Haftungsausschluss", "Händlerbereich", "Kontaktdaten", "Und",
+             "Inhaltlich", "Verantwortlich", "Verantwortung", "Webdesign", "Design", "Bild",
+             "Bildnachweis", "Fotos", "Quelle", "Gmb", "Kg", "Ug", "Ohg", "Gbr", "Ek", "Ust-Id",
+             "Ust-Idnr", "Vat", "Datenschutz", "Kosmetikstudio", "Salon", "Studio", "Praxis",
+             "Gmbh", "Registergericht", "Tel", "Fax", "Mail", "E-Mail", "Anschrift", "Sitz",
              "Handelsregister", "Ust", "Steuernummer", "Postfach", "Mobil", "Hausanschrift", "Straße", "Strasse", "Telefon", "Kontakt", "Inhalt", "Impressum",
              "Deutschland", "Umsatzsteuer", "Registergericht", "Amtsgericht", "Haftung"}
 
@@ -88,8 +93,10 @@ def finde_ansprechpartner(text: str) -> str:
     for m in ANSPRECH_RE.finditer(text):
         teile: list[str] = []
         for t in m.group(1).split():
-            if t in KEIN_NAME or re.search(r"(straße|strasse|str\.?|weg|platz|allee|gasse|"
-                                           r"ring|gericht|steuer|nummer)$", t, re.I):
+            if t in KEIN_NAME or t.startswith(("Handelsregister", "Verwaltungs", "Ust", "Steuer",
+                                                 "Register", "Telefon", "Inhalt")) or \
+                    re.search(r"(straße|strasse|str\.?|weg|platz|allee|gasse|ring|gericht|"
+                              r"steuer|nummer|-id|-nr)$", t, re.I):
                 break
             teile.append(t)
         ohne_titel = [t for t in teile if not t.startswith(("Dr.", "Dipl."))]
@@ -344,7 +351,7 @@ def pruefe(url: str, timeout: int = 12) -> Analyse:
     # Impressum/Kontakt nach E-Mail & Telefon durchsuchen
     if analyse.status != STATUS_KAPUTT:
         soup = BeautifulSoup(r.text, "html.parser")
-        analyse.ansprechpartner = finde_ansprechpartner(soup.get_text(" ", strip=True))
+        analyse.ansprechpartner = finde_ansprechpartner(soup.get_text("\n", strip=True))
         for unterseite in _kontaktseiten(soup, r.url):
             try:
                 ru = hole(s, unterseite, timeout)
@@ -354,7 +361,7 @@ def pruefe(url: str, timeout: int = 12) -> Analyse:
                 continue
             sub = BeautifulSoup(ru.text, "html.parser")
             if not analyse.ansprechpartner:
-                analyse.ansprechpartner = finde_ansprechpartner(sub.get_text(" ", strip=True))
+                analyse.ansprechpartner = finde_ansprechpartner(sub.get_text("\n", strip=True))
             for e in finde_emails(ru.text, sub):
                 if e not in analyse.emails:
                     analyse.emails.append(e)

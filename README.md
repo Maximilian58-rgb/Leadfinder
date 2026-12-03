@@ -41,6 +41,47 @@ Anpassen in `leadfinder/categories.py`.
 - Telefon vorhanden +12, E-Mail vorhanden +8
 - Google-Bewertungen (aktiver Betrieb) bis +5
 
+## Vertriebs-Modus: nur E-Mail-Leads
+
+```bash
+python -m leadfinder.vertrieb --osm-datei daten/koln.osm.pbf
+```
+
+Liefert **nur** Betriebe, die
+
+1. **keine**, eine **kaputte**, eine **schlechte** oder eine **veraltete** Website haben
+   (veraltet = z. B. nicht mobil-optimiert, kein HTTPS, Tabellen-Layout oder Copyright-Jahr
+   ≥ 4 Jahre alt; reine SEO-Kleinigkeiten zählen nicht), **und**
+2. eine **E-Mail-Adresse** haben, deren Domain einen **Mailserver** besitzt (DNS-Prüfung, damit
+   beim Versand möglichst wenig zurückkommt).
+
+Standardgebiet: Rhein-Sieg-Kreis, Bonn, Köln, Rhein-Erft-Kreis, Rheinisch-Bergischer Kreis,
+Kreis Euskirchen, Oberbergischer Kreis. Branchen: Handwerk plus lokale Dienstleister, Handel
+und Gastronomie (`python -m leadfinder --liste`).
+
+Zusätzlich bereinigt: Filialketten, Duplikate, ungültige Adressen, Adressen, die bei ≥ 3
+verschiedenen Betrieben auftauchen (Webagentur/Plattform), mehrere Einträge mit derselben
+E-Mail (nur der beste bleibt).
+
+Ergebnis in `ergebnisse_vertrieb/`:
+
+- `email_leads.xlsx`
+  - **Übersicht**: Anzahl je Website-Status, Branche und Ort
+  - **E-Mail-Leads**: alle Treffer, sortiert nach Status (keine → Social → kaputt → schlecht →
+    veraltet), dann Lead-Score. Spalten: Unternehmen, Ansprechpartner (aus dem Impressum),
+    E-Mail, E-Mail-Typ (Firmen-Domain / Freemail / andere Domain), Telefon, Adresse, Branche,
+    Website-Status, Website, **Aufhänger für die E-Mail** (konkrete Mängel), Lead-Score
+  - je ein Blatt pro Website-Status
+- `serienmail.csv` für Serienmail-Tools: `email; unternehmen; ansprechpartner; anrede; ort;
+  branche; website; website_status; aufhaenger` (Anrede: „Guten Tag Vorname Nachname“ oder
+  „Sehr geehrte Damen und Herren“)
+
+> **Wichtig vor automatisiertem Versand:** Werbe-E-Mails ohne vorherige ausdrückliche
+> Einwilligung sind in Deutschland auch an Unternehmen unzulässig (§ 7 Abs. 2 Nr. 2 UWG) und
+> werden regelmäßig abgemahnt. Die Liste eignet sich rechtssicher für Anrufe mit konkretem
+> Anlass (B2B, mutmaßliche Einwilligung), Briefe oder persönlichen Besuch. Vor einem
+> E-Mail-Versand anwaltlich beraten lassen.
+
 ## Installation
 
 ```bash

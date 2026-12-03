@@ -40,6 +40,15 @@ REGIONEN: dict[str, Region] = {
         ("Bergisch Gladbach", "Burscheid", "Kürten", "Leichlingen", "Odenthal",
          "Overath", "Rösrath", "Wermelskirchen"),
     ),
+    "euskirchen": Region(
+        "euskirchen", "Kreis Euskirchen", "6",
+        ("Euskirchen", "Mechernich", "Zülpich", "Bad Münstereifel", "Schleiden", "Weilerswist"),
+    ),
+    "oberberg": Region(
+        "oberberg", "Oberbergischer Kreis", "6",
+        ("Gummersbach", "Wiehl", "Waldbröl", "Engelskirchen", "Nümbrecht", "Radevormwald",
+         "Wipperfürth", "Bergneustadt", "Reichshof", "Morsbach"),
+    ),
     "ahrweiler": Region(
         "ahrweiler", "Landkreis Ahrweiler", "6",
         ("Bad Neuenahr-Ahrweiler", "Remagen", "Sinzig", "Grafschaft", "Altenahr",
@@ -48,6 +57,8 @@ REGIONEN: dict[str, Region] = {
 }
 
 STANDARD = ["rhein-sieg", "bonn", "koeln"]
+# "Umgebung" für den Vertriebs-Modus: Kern + alle angrenzenden Kreise in NRW
+UMGEBUNG = ["rhein-sieg", "bonn", "koeln", "rhein-erft", "rhein-berg", "euskirchen", "oberberg"]
 
 
 def auswahl(keys: list[str] | None) -> list[Region]:

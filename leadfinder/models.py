@@ -15,6 +15,7 @@ class Lead:
     ort: str = ""
     telefon: str = ""
     email: str = ""
+    ansprechpartner: str = ""
     website: str = ""
     bewertung: float | None = None      # Google-Sterne
     anzahl_bewertungen: int | None = None

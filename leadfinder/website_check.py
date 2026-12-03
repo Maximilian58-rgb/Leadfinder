@@ -68,6 +68,34 @@ class Analyse:
     final_url: str = ""
     emails: list[str] = field(default_factory=list)
     telefone: list[str] = field(default_factory=list)
+    ansprechpartner: str = ""
+
+
+NAME = r"((?:Dr\.\s+|Dipl\.-[A-Za-zäöü.]+\s+)?[A-ZÄÖÜ][a-zäöüß]+(?:[- ][A-ZÄÖÜ][a-zäöüß]+){1,3})"
+ANSPRECH_RE = re.compile(
+    r"(?:Inhaber(?:in)?|Geschäftsführer(?:in)?|Geschäftsführung|Vertreten\s+durch"
+    r"(?:\s+(?:den|die)\s+Geschäftsführer(?:in)?)?|Vertretungsberechtigte[rn]?"
+    r"(?:\s+Geschäftsführer(?:in)?)?|Verantwortlich(?:\s+für\s+den\s+Inhalt)?"
+    r"(?:\s+(?:nach|gem(?:\.|äß))\s*§\s*\d+[^:]{0,40})?|Betreiber(?:in)?)"
+    r"\s*[:\-–]?\s*(?:(?:Herrn?|Frau)\s+)?" + NAME)
+KEIN_NAME = {"Gmbh", "Registergericht", "Tel", "Fax", "Mail", "E-Mail", "Anschrift", "Sitz",
+             "Handelsregister", "Ust", "Steuernummer", "Postfach", "Mobil", "Hausanschrift", "Straße", "Strasse", "Telefon", "Kontakt", "Inhalt", "Impressum",
+             "Deutschland", "Umsatzsteuer", "Registergericht", "Amtsgericht", "Haftung"}
+
+
+def finde_ansprechpartner(text: str) -> str:
+    """Inhaber/Geschäftsführer aus dem Impressum – für eine persönliche Anrede."""
+    for m in ANSPRECH_RE.finditer(text):
+        teile: list[str] = []
+        for t in m.group(1).split():
+            if t in KEIN_NAME or re.search(r"(straße|strasse|str\.?|weg|platz|allee|gasse|"
+                                           r"ring|gericht|steuer|nummer)$", t, re.I):
+                break
+            teile.append(t)
+        ohne_titel = [t for t in teile if not t.startswith(("Dr.", "Dipl."))]
+        if 2 <= len(ohne_titel) <= 4:
+            return " ".join(teile[:5])
+    return ""
 
 
 def normalisiere_url(url: str) -> str:
@@ -316,6 +344,7 @@ def pruefe(url: str, timeout: int = 12) -> Analyse:
     # Impressum/Kontakt nach E-Mail & Telefon durchsuchen
     if analyse.status != STATUS_KAPUTT:
         soup = BeautifulSoup(r.text, "html.parser")
+        analyse.ansprechpartner = finde_ansprechpartner(soup.get_text(" ", strip=True))
         for unterseite in _kontaktseiten(soup, r.url):
             try:
                 ru = hole(s, unterseite, timeout)
@@ -324,6 +353,8 @@ def pruefe(url: str, timeout: int = 12) -> Analyse:
             if ru.status >= 400:
                 continue
             sub = BeautifulSoup(ru.text, "html.parser")
+            if not analyse.ansprechpartner:
+                analyse.ansprechpartner = finde_ansprechpartner(sub.get_text(" ", strip=True))
             for e in finde_emails(ru.text, sub):
                 if e not in analyse.emails:
                     analyse.emails.append(e)

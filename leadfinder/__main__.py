@@ -70,6 +70,43 @@ def pruefe_websites(leads: list[Lead], cache_pfad: Path, threads: int, log=print
             l.email = wc.beste_email(a.emails, l.website)
         if not l.telefon and a.telefone:
             l.telefon = a.telefone[0]
+        l.ansprechpartner = l.ansprechpartner or a.ansprechpartner
+
+
+def sammle(regs, kats, ordner: Path, quelle: str = "osm", osm_datei: str | None = None,
+           threads: int = 16, websitecheck: bool = True, domainsuche: bool = True,
+           log=print) -> list[Lead]:
+    """Betriebe laden, Ketten/Duplikate entfernen, Websites suchen und bewerten."""
+    leads: list[Lead] = []
+    if osm_datei:
+        from .sources import osm_pbf
+        leads += osm_pbf.lade(osm_datei, regs, kats, log=log)
+    elif quelle in ("osm", "beide"):
+        from .sources import osm
+        leads += osm.lade(regs, kats, log=log)
+    if quelle in ("google", "beide"):
+        from .sources import google_places
+        leads += google_places.lade(regs, kats, log=log)
+    vorher = len(leads)
+    leads = scoring.entferne_ketten(leads)
+    log(f"{vorher - len(leads)} Filialketten-Standorte entfernt")
+    leads = scoring.dedupliziere(leads)
+    log(f"{len(leads)} Betriebe nach Duplikat-Bereinigung")
+
+    if websitecheck and domainsuche:
+        from .website_suche import ergaenze_websites
+        ergaenze_websites(leads, threads=threads, log=log,
+                          cache_pfad=ordner / "domainsuche_cache.json")
+    if websitecheck:
+        pruefe_websites(leads, ordner / "website_cache.json", threads, log=log)
+    else:
+        for l in leads:
+            l.website_status = (wc.STATUS_KEINE if not l.website else
+                                wc.STATUS_SOCIAL if wc.ist_social(l.website) else
+                                wc.STATUS_MITTEL)
+    for l in leads:
+        l.lead_score = scoring.lead_score(l)
+    return leads
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -101,39 +138,12 @@ def main(argv: list[str] | None = None) -> int:
     ordner = Path(a.ausgabe)
     ordner.mkdir(parents=True, exist_ok=True)
 
-    leads: list[Lead] = []
-    if a.osm_datei:
-        from .sources import osm_pbf
-        leads += osm_pbf.lade(a.osm_datei, regs, kats)
-    elif a.quelle in ("osm", "beide"):
-        from .sources import osm
-        leads += osm.lade(regs, kats)
-    if a.quelle in ("google", "beide"):
-        from .sources import google_places
-        leads += google_places.lade(regs, kats)
-    vorher = len(leads)
-    leads = scoring.entferne_ketten(leads)
-    print(f"{vorher - len(leads)} Filialketten-Standorte entfernt")
-    leads = scoring.dedupliziere(leads)
-    print(f"{len(leads)} Betriebe nach Duplikat-Bereinigung")
-
-    if not a.ohne_websitecheck and not a.ohne_domainsuche:
-        from .website_suche import ergaenze_websites
-        ergaenze_websites(leads, threads=a.threads,
-                          cache_pfad=ordner / "domainsuche_cache.json")
-
-    if a.ohne_websitecheck:
-        for l in leads:
-            l.website_status = (wc.STATUS_KEINE if not l.website else
-                                wc.STATUS_SOCIAL if wc.ist_social(l.website) else
-                                wc.STATUS_MITTEL)
-    else:
-        pruefe_websites(leads, ordner / "website_cache.json", a.threads)
+    leads = sammle(regs, kats, ordner, quelle=a.quelle, osm_datei=a.osm_datei,
+                   threads=a.threads, websitecheck=not a.ohne_websitecheck,
+                   domainsuche=not a.ohne_domainsuche)
 
     if a.nur_mit_telefon:
         leads = [l for l in leads if l.telefon]
-    for l in leads:
-        l.lead_score = scoring.lead_score(l)
 
     xlsx, csv_pfad = exportiere(leads, ordner)
     from collections import Counter

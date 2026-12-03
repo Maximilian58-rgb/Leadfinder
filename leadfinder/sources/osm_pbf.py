@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..categories import Kategorie, kategorie_fuer_tags
+from ..categories import OSM_SCHLUESSEL, Kategorie, kategorie_fuer_tags
 from ..models import Lead
 from ..regions import Region
 from .osm import element_zu_lead
@@ -36,7 +36,7 @@ def lade(pfad: str | Path, regionen: list[Region], kategorien: list[Kategorie],
     fp = (osmium.FileProcessor(str(pfad))
           .with_locations()
           .with_areas(osmium.filter.TagFilter(("boundary", "administrative")))
-          .with_filter(osmium.filter.KeyFilter("craft", "shop", "office", "boundary")))
+          .with_filter(osmium.filter.KeyFilter(*OSM_SCHLUESSEL, "boundary")))
     for obj in fp:
         tags = {t.k: t.v for t in obj.tags}
         if obj.is_area():

@@ -190,3 +190,66 @@ def test_ketten_entfernen():
     leads = [_lead(name="Kamps", ort=o) for o in ("Köln", "Bonn", "Siegburg")]
     leads += [_lead(name="Marke", kette=True), _lead(name="Gartenbau Einzeln")]
     assert [l.name for l in scoring.entferne_ketten(leads)] == ["Gartenbau Einzeln"]
+
+
+def test_vertriebs_status():
+    from leadfinder.vertrieb import STATUS_VERALTET, vertriebs_status
+    assert vertriebs_status(_lead(website_status=wc.STATUS_KEINE)) == wc.STATUS_KEINE
+    assert vertriebs_status(_lead(website_status=wc.STATUS_GUT)) is None
+    mittel = dict(website_status=wc.STATUS_MITTEL)
+    assert vertriebs_status(_lead(**mittel, website_maengel=["Nicht mobil-optimiert (kein Viewport)"])) == STATUS_VERALTET
+    assert vertriebs_status(_lead(**mittel, website_maengel=["Copyright-Jahr 2015 (seit 11 J.)"])) == STATUS_VERALTET
+    assert vertriebs_status(_lead(**mittel, website_maengel=["Veraltetes HTML (font)"])) is None
+    assert vertriebs_status(_lead(**mittel, website_maengel=["Keine Meta-Description (SEO)"])) is None
+    assert vertriebs_status(_lead(**mittel, website_maengel=[
+        "Nicht automatisch prüfbar (HTTP 403, Bot-Schutz)"])) is None
+
+
+def test_filter_email_mx_und_agentur():
+    from leadfinder.vertrieb import filtere
+    keine = dict(website_status=wc.STATUS_KEINE)
+    leads = [
+        _lead(name="A", email="info@firma-a.de", lead_score=80, **keine),
+        _lead(name="B", email="tot@gibtsnicht.de", **keine),        # kein Mailserver
+        _lead(name="C", **keine),                                     # keine E-Mail
+        _lead(name="D", email="kaputt@", **keine),                    # ungültig
+        _lead(name="E", email="info@firma-a.de", lead_score=50, **keine),  # Dublette
+        _lead(name="F", email="Mail@Freemail.gmx.de", **keine),
+        _lead(name="G", email="info@gute.de", website_status=wc.STATUS_GUT),
+    ] + [_lead(name=f"X{i}", email="web@agentur.de", **keine) for i in range(3)]
+    mx = {"firma-a.de": True, "gibtsnicht.de": False, "freemail.gmx.de": None,
+          "agentur.de": True}
+    t = filtere(leads, mx)
+    assert [x[0].name for x in t] == ["A", "F"]
+    assert t[1][3] == "nicht geprüft" and t[1][0].email == "mail@freemail.gmx.de"
+
+
+def test_email_typ():
+    from leadfinder import email_check as ec
+    assert ec.typ("info@maler-x.de", "https://www.maler-x.de/") == ec.TYP_FIRMA
+    assert ec.typ("info@maler-x.com", "http://maler-x.de") == ec.TYP_FIRMA
+    assert ec.typ("x@t-online.de", "") == ec.TYP_FREEMAIL
+    assert ec.typ("info@webagentur.de", "https://maler-x.de") == ec.TYP_FREMD
+
+
+def test_ansprechpartner():
+    f = wc.finde_ansprechpartner
+    assert f("Inhaber: Peter Schmitz Hauptstraße 3") == "Peter Schmitz"
+    assert f("Vertreten durch den Geschäftsführer Herrn Dr. Hans Müller.") == "Dr. Hans Müller"
+    assert f("Inhaber Telefon 0221") == ""
+
+
+def test_vertrieb_export(tmp_path):
+    from leadfinder.vertrieb import exportiere, filtere
+    leads = [_lead(name="Maler A", email="a@maler-a.de", website_status=wc.STATUS_KEINE,
+                   ansprechpartner="Anna Beispiel", ort="Bonn", lead_score=90),
+             _lead(name="Alt B", email="b@alt-b.de", website_status=wc.STATUS_SCHLECHT,
+                   website_maengel=["Kein HTTPS", "Nicht mobil-optimiert"], website="http://alt-b.de")]
+    t = filtere(leads, {"maler-a.de": True, "alt-b.de": True})
+    xlsx, csv_pfad = exportiere(t, tmp_path, "Testgebiet")
+    wb = load_workbook(xlsx)
+    assert wb.sheetnames[:2] == ["Übersicht", "E-Mail-Leads"]
+    ws = wb["E-Mail-Leads"]
+    assert [ws.cell(r, 1).value for r in (2, 3)] == ["Maler A", "Alt B"]
+    text = csv_pfad.read_text(encoding="utf-8-sig")
+    assert "Guten Tag Anna Beispiel" in text and "Sehr geehrte Damen und Herren" in text

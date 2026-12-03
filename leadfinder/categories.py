@@ -162,9 +162,128 @@ KATEGORIEN: list[Kategorie] = [
         (("shop", "car_repair"), ("craft", "car_repair")),
         ("Autowerkstatt", "Kfz Werkstatt"),
     ),
+    # --- Weitere lokale Dienstleister, Handel & Gastronomie ---
+    Kategorie(
+        "schneider", "Schneiderei / Änderungsschneiderei", 9,
+        "Leistungen + Preise + Öffnungszeiten, sehr wenig Inhalt.",
+        (("craft", "tailor"), ("craft", "dressmaker"), ("shop", "tailor")),
+        ("Änderungsschneiderei",),
+    ),
+    Kategorie(
+        "schuhmacher", "Schuhmacher / Schlüssel- & Schuhservice", 9,
+        "One-Pager mit Leistungen und Öffnungszeiten.",
+        (("craft", "shoemaker"), ("shop", "shoe_repair")),
+        ("Schuhmacher",),
+    ),
+    Kategorie(
+        "fotograf", "Fotograf", 8,
+        "Portfolio-Galerie + Preise + Kontakt – Bilder liefert der Kunde.",
+        (("craft", "photographer"), ("shop", "photo"), ("craft", "photographic_laboratory")),
+        ("Fotograf", "Fotostudio"),
+    ),
+    Kategorie(
+        "blumen", "Blumenladen / Floristik", 8,
+        "Galerie (Sträuße, Hochzeit, Trauer), Öffnungszeiten, Kontakt.",
+        (("shop", "florist"),),
+        ("Blumenladen",),
+    ),
+    Kategorie(
+        "tier", "Hundesalon / Tierbedarf", 8,
+        "Leistungen, Preise, Terminanfrage.",
+        (("shop", "pet_grooming"), ("shop", "pet"), ("amenity", "animal_boarding")),
+        ("Hundesalon",),
+    ),
+    Kategorie(
+        "fahrschule", "Fahrschule", 8,
+        "Führerscheinklassen, Preise, Anmeldeformular.",
+        (("amenity", "driving_school"), ("shop", "driving_school")),
+        ("Fahrschule",),
+    ),
+    Kategorie(
+        "tattoo", "Tattoo / Piercing", 7,
+        "Portfolio-Galerie, Terminanfrage.",
+        (("shop", "tattoo"),),
+        ("Tattoo Studio",),
+    ),
+    Kategorie(
+        "juwelier", "Goldschmied / Uhrmacher / Juwelier", 7,
+        "Galerie, Reparaturservice, Öffnungszeiten.",
+        (("craft", "goldsmith"), ("craft", "jeweller"), ("craft", "watchmaker"),
+         ("shop", "jewelry"), ("shop", "watches")),
+        ("Goldschmied", "Uhrmacher"),
+    ),
+    Kategorie(
+        "fahrrad", "Fahrradladen / -werkstatt", 7,
+        "Werkstattleistungen, Marken, Öffnungszeiten.",
+        (("shop", "bicycle"),),
+        ("Fahrradwerkstatt",),
+    ),
+    Kategorie(
+        "optiker", "Optiker / Hörakustik", 7,
+        "Leistungen, Marken, Terminbuchung.",
+        (("shop", "optician"), ("shop", "hearing_aids")),
+        ("Optiker",),
+    ),
+    Kategorie(
+        "physio", "Physiotherapie / Massage / Podologie", 7,
+        "Leistungen, Team, Kassen-/Privatinfos, Terminanfrage.",
+        (("healthcare", "physiotherapist"), ("amenity", "physiotherapist"),
+         ("shop", "massage"), ("healthcare", "podiatrist"), ("healthcare", "occupational_therapist"),
+         ("healthcare", "speech_therapist")),
+        ("Physiotherapie", "Podologie"),
+    ),
+    Kategorie(
+        "laden", "Fachgeschäft (Einzelhandel)", 6,
+        "Sortiment, Öffnungszeiten, Anfahrt – ggf. später Shop.",
+        (("shop", "furniture"), ("shop", "interior_decoration"), ("shop", "gift"),
+         ("shop", "toys"), ("shop", "books"), ("shop", "stationery"), ("shop", "clothes"),
+         ("shop", "shoes"), ("shop", "boutique"), ("shop", "deli"), ("shop", "wine"),
+         ("shop", "beverages"), ("shop", "tea"), ("shop", "coffee"), ("shop", "confectionery"),
+         ("shop", "farm"), ("shop", "hardware"), ("shop", "doityourself"), ("shop", "paint"),
+         ("shop", "electronics"), ("shop", "mobile_phone"), ("shop", "computer"),
+         ("shop", "sewing"), ("shop", "fabric"), ("shop", "craft"), ("shop", "music"),
+         ("shop", "musical_instrument"), ("shop", "second_hand"), ("shop", "antiques"),
+         ("shop", "art"), ("shop", "frame"), ("shop", "bed"), ("shop", "kitchen"),
+         ("shop", "bathroom_furnishing"), ("shop", "flooring"), ("shop", "curtain"),
+         ("shop", "garden_centre"), ("shop", "outdoor"), ("shop", "sports")),
+        ("Fachgeschäft",),
+    ),
+    Kategorie(
+        "gastro", "Restaurant / Café / Imbiss", 6,
+        "Speisekarte, Öffnungszeiten, Reservierung, Galerie.",
+        (("amenity", "restaurant"), ("amenity", "cafe"), ("amenity", "fast_food"),
+         ("amenity", "ice_cream"), ("amenity", "bar"), ("amenity", "pub"),
+         ("amenity", "biergarten")),
+        ("Restaurant", "Café"),
+    ),
+    Kategorie(
+        "unterkunft", "Pension / Ferienwohnung / kleines Hotel", 6,
+        "Zimmer, Preise, Galerie, Anfrage/Buchung.",
+        (("tourism", "guest_house"), ("tourism", "apartment"), ("tourism", "hotel"),
+         ("tourism", "chalet")),
+        ("Pension", "Ferienwohnung"),
+    ),
+    Kategorie(
+        "fitness", "Fitness / Yoga / Tanzschule", 6,
+        "Kursplan, Preise, Probetraining-Anfrage.",
+        (("leisure", "fitness_centre"), ("leisure", "dance"), ("amenity", "dancing_school"),
+         ("leisure", "sports_centre")),
+        ("Yoga Studio", "Tanzschule"),
+    ),
+    Kategorie(
+        "buero", "Steuerberater / Versicherung / Immobilien / Architekt", 6,
+        "Seriöser Auftritt mit Leistungen, Team, Kontakt; mehr Texte.",
+        (("office", "tax_advisor"), ("office", "accountant"), ("office", "insurance"),
+         ("office", "estate_agent"), ("office", "architect"), ("office", "lawyer"),
+         ("office", "financial_advisor"), ("office", "notary")),
+        ("Steuerberater", "Versicherungsagentur", "Immobilienmakler"),
+    ),
 ]
 
 KATEGORIE_BY_KEY = {k.key: k for k in KATEGORIEN}
+
+
+OSM_SCHLUESSEL = ("craft", "healthcare", "shop", "office", "amenity", "tourism", "leisure")
 
 
 def osm_lookup() -> dict[tuple[str, str], Kategorie]:
@@ -177,7 +296,7 @@ def osm_lookup() -> dict[tuple[str, str], Kategorie]:
 
 def kategorie_fuer_tags(tags: dict) -> Kategorie | None:
     lookup = osm_lookup()
-    for key in ("craft", "shop", "office"):
+    for key in OSM_SCHLUESSEL:
         val = tags.get(key)
         if not val:
             continue
